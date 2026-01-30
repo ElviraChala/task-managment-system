@@ -64,4 +64,10 @@ public class TaskManagmentController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }
+
+    @PostMapping("/{id}/start")
+    public ResponseEntity<Task> startTask(@PathVariable Long id) {
+        Task updatedTask = taskManagmentService.startTask(id);
+        return ResponseEntity.ok(updatedTask);
+    }
 }
