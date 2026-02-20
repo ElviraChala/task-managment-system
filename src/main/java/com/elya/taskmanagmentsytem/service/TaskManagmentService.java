@@ -60,7 +60,7 @@ public class TaskManagmentService {
 
     public Task updateTask(Long id, Task taskToUpdate) {
         TaskEntity taskEntity = taskRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Don't found task with id= " + id));
+                .orElseThrow(() -> new EntityNotFoundException("Don't found task with id = " + id));
 
         if (!canBeChangedByStatus(taskEntity, taskToUpdate)) {
             throw new IllegalArgumentException("Cannot modify task: status = " + taskEntity.getStatus());
@@ -84,7 +84,6 @@ public class TaskManagmentService {
         if (!currentTask.getStatus().equals(TaskStatus.DONE)) {
             return true;
         }
-
         return updatedTask.status().equals(TaskStatus.IN_PROGRESS);
     }
 
@@ -114,6 +113,25 @@ public class TaskManagmentService {
         return toDomainTask(foundTask);
     }
 
+    @Transactional
+    public Task completeTask(Long id) {
+        TaskEntity foundTask = taskRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Not found task with id = " + id));
+
+        if (foundTask.getAssignedUserId() == null) {
+            throw new IllegalArgumentException("Cannot be completed, because assigned user is empty");
+        }
+
+        if (foundTask.getDeadlineDate() == null) {
+            throw new IllegalArgumentException("Cannot be completed, because deadline date is empty");
+        }
+
+        taskRepository.setStatus(foundTask.getId(), TaskStatus.DONE);
+        taskRepository.setDoneDateTime(foundTask.getId(), LocalDateTime.now());
+        log.info("Successfully completed task with id = {}", id);
+        return toDomainTask(foundTask);
+    }
+
     private Task toDomainTask(TaskEntity taskEntity) {
         return new Task(
                 taskEntity.getId(),
@@ -122,7 +140,8 @@ public class TaskManagmentService {
                 taskEntity.getStatus(),
                 taskEntity.getCreateDateTime(),
                 taskEntity.getDeadlineDate(),
-                taskEntity.getPriority()
+                taskEntity.getPriority(),
+                taskEntity.getDoneDateTime()
         );
     }
 }

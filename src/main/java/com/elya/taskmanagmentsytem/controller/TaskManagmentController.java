@@ -2,14 +2,13 @@ package com.elya.taskmanagmentsytem.controller;
 
 import com.elya.taskmanagmentsytem.Task;
 import com.elya.taskmanagmentsytem.service.TaskManagmentService;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/tasks")
@@ -24,11 +23,7 @@ public class TaskManagmentController {
     @GetMapping("/{id}")
     public ResponseEntity<Task> getTaskById(@PathVariable Long id) {
         log.info("Call method getTaskById with id={}", id);
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(taskManagmentService.getTaskById(id));
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(taskManagmentService.getTaskById(id));
-        }
+        return ResponseEntity.ok().body(taskManagmentService.getTaskById(id));
     }
 
     @GetMapping()
@@ -38,36 +33,35 @@ public class TaskManagmentController {
     }
 
     @PostMapping()
-    public ResponseEntity<Task> createTask(@RequestBody Task taskToCreate) {
+    public ResponseEntity<Task> createTask(@RequestBody @Valid Task taskToCreate) {
         log.info("Call method createTask");
-        return ResponseEntity.status(HttpStatus.CREATED).body(taskManagmentService.createTask(taskToCreate));
+        return ResponseEntity.ok().body(taskManagmentService.createTask(taskToCreate));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Task> updateTask(@PathVariable Long id,
-                                           @RequestBody Task taskToUpdate) {
+                                           @RequestBody @Valid Task taskToUpdate) {
         log.info("Call method updateTask id={} task={}", id, taskToUpdate);
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(taskManagmentService.updateTask(id, taskToUpdate));
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(taskManagmentService.updateTask(id, taskToUpdate));
-        }
+        Task updated = taskManagmentService.updateTask(id, taskToUpdate);
+        return ResponseEntity.ok().body(updated);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
         log.info("Call method deleteTask id= {}", id);
-        try {
-            taskManagmentService.deleteTask(id);
-            return ResponseEntity.status(HttpStatus.OK).build();
-        } catch (NoSuchElementException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
+        taskManagmentService.deleteTask(id);
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{id}/start")
     public ResponseEntity<Task> startTask(@PathVariable Long id) {
         Task updatedTask = taskManagmentService.startTask(id);
+        return ResponseEntity.ok(updatedTask);
+    }
+
+    @PostMapping("/{id}/complete")
+    public ResponseEntity<Task> completeTask(@PathVariable Long id){
+        Task updatedTask = taskManagmentService.completeTask(id);
         return ResponseEntity.ok(updatedTask);
     }
 }

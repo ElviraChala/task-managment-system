@@ -33,6 +33,9 @@ public class TaskEntity {
     @Column(name = "priority")
     private TaskPriority priority;
 
+    @Column(name = "done_date_time")
+    private LocalDateTime doneDateTime;
+
     public TaskEntity() {
     }
 
@@ -106,5 +109,13 @@ public class TaskEntity {
 
     public void setPriority(TaskPriority priority) {
         this.priority = priority;
+    }
+
+    public LocalDateTime getDoneDateTime() {
+        return doneDateTime;
+    }
+
+    public void setDoneDateTime(LocalDateTime doneDateTime) {
+        this.doneDateTime = doneDateTime;
     }
 }
