@@ -15,6 +15,15 @@ public interface TaskRepository extends JpaRepository<TaskEntity, Long> {
 
     Long countByAssignedUserIdAndStatus(Long assignedUserId, TaskStatus status);
 
+    @Query("""
+            select count(t) > 5
+                         from TaskEntity t
+            where t.assignedUserId = :assignedUserId and
+            t.status = :status
+            """)
+    boolean findUserIfHasMoreThanFiveTasks(@Param("assignedUserId") Long assignedUserId,
+                                             @Param("status") TaskStatus status);
+
     @Modifying
     @Query("""
             update TaskEntity task

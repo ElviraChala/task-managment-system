@@ -114,14 +114,18 @@ public class TaskManagmentService {
             throw new IllegalArgumentException("Task must have an assigned user to start it.");
         }
 
-        Long activeUserTasks = taskRepository.countByAssignedUserIdAndStatus(foundTask.getAssignedUserId(), TaskStatus.IN_PROGRESS);
-        if (activeUserTasks >= 5) {
-            throw new IllegalStateException("User already has 5 active tasks in progress.");
-        }
+        validateUserTaskLimit(foundTask.getAssignedUserId());
 
         taskRepository.setStatus(foundTask.getAssignedUserId(), TaskStatus.IN_PROGRESS);
         log.info("Successfully changed task status to IN_PROGRESS: id={}", id);
         return taskMapper.toDomain(foundTask);
+    }
+
+    private void validateUserTaskLimit(Long userId) {
+        boolean isLimitTasks = taskRepository.findUserIfHasMoreThanFiveTasks(userId, TaskStatus.IN_PROGRESS);
+        if (isLimitTasks) {
+            throw new IllegalStateException("User with id= " + userId + " already has 5 active tasks in progress.");
+        }
     }
 
     @Transactional
