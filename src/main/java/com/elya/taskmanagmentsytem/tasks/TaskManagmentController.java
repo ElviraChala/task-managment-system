@@ -1,7 +1,5 @@
-package com.elya.taskmanagmentsytem.controller;
+package com.elya.taskmanagmentsytem.tasks;
 
-import com.elya.taskmanagmentsytem.Task;
-import com.elya.taskmanagmentsytem.service.TaskManagmentService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,9 +1,5 @@
-package com.elya.taskmanagmentsytem.service;
+package com.elya.taskmanagmentsytem.tasks;
 
-import com.elya.taskmanagmentsytem.Task;
-import com.elya.taskmanagmentsytem.TaskEntity;
-import com.elya.taskmanagmentsytem.TaskStatus;
-import com.elya.taskmanagmentsytem.repository.TaskRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
@@ -16,21 +12,23 @@ import java.util.List;
 @Service
 public class TaskManagmentService {
     Logger log = LoggerFactory.getLogger(TaskManagmentService.class);
+    private final TaskMapper taskMapper;
     private final TaskRepository taskRepository;
 
-    public TaskManagmentService(TaskRepository taskRepository) {
+    public TaskManagmentService(TaskMapper taskMapper, TaskRepository taskRepository) {
+        this.taskMapper = taskMapper;
         this.taskRepository = taskRepository;
     }
 
     public Task getTaskById(Long id) {
         TaskEntity foundTask = taskRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Don't found task with id= " + id));
-        return toDomainTask(foundTask);
+        return taskMapper.toDomain(foundTask);
     }
 
     public List<Task> findAllTasks() {
         List<TaskEntity> allEntities = taskRepository.findAll();
-        return allEntities.stream().map(this::toDomainTask).toList();
+        return allEntities.stream().map(taskMapper::toDomain).toList();
     }
 
     public Task createTask(Task taskToCreate) {
@@ -51,11 +49,12 @@ public class TaskManagmentService {
                 TaskStatus.CREATED,
                 LocalDateTime.now(),
                 taskToCreate.deadlineDate(),
-                taskToCreate.priority()
+                taskToCreate.priority(),
+                null
         );
 
         TaskEntity savedEntity = taskRepository.save(entityToSave);
-        return toDomainTask(savedEntity);
+        return taskMapper.toDomain(savedEntity);
     }
 
     public Task updateTask(Long id, Task taskToUpdate) {
@@ -73,11 +72,12 @@ public class TaskManagmentService {
                 taskToUpdate.status(),
                 taskEntity.getCreateDateTime(),
                 taskToUpdate.deadlineDate(),
-                taskToUpdate.priority()
+                taskToUpdate.priority(),
+                taskToUpdate.doneDateTime()
         );
 
         TaskEntity updatedTask = taskRepository.save(taskToSave);
-        return toDomainTask(updatedTask);
+        return taskMapper.toDomain(updatedTask);
     }
 
     private boolean canBeChangedByStatus(TaskEntity currentTask, Task updatedTask) {
@@ -110,7 +110,7 @@ public class TaskManagmentService {
 
         taskRepository.setStatus(foundTask.getAssignedUserId(), TaskStatus.IN_PROGRESS);
         log.info("Successfully changed task status to IN_PROGRESS: id={}", id);
-        return toDomainTask(foundTask);
+        return taskMapper.toDomain(foundTask);
     }
 
     @Transactional
@@ -129,19 +129,6 @@ public class TaskManagmentService {
         taskRepository.setStatus(foundTask.getId(), TaskStatus.DONE);
         taskRepository.setDoneDateTime(foundTask.getId(), LocalDateTime.now());
         log.info("Successfully completed task with id = {}", id);
-        return toDomainTask(foundTask);
-    }
-
-    private Task toDomainTask(TaskEntity taskEntity) {
-        return new Task(
-                taskEntity.getId(),
-                taskEntity.getCreatorId(),
-                taskEntity.getAssignedUserId(),
-                taskEntity.getStatus(),
-                taskEntity.getCreateDateTime(),
-                taskEntity.getDeadlineDate(),
-                taskEntity.getPriority(),
-                taskEntity.getDoneDateTime()
-        );
+        return taskMapper.toDomain(foundTask);
     }
 }

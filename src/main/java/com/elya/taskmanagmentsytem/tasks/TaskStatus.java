@@ -1,4 +1,4 @@
-package com.elya.taskmanagmentsytem;
+package com.elya.taskmanagmentsytem.tasks;
 
 public enum TaskStatus {
     CREATED,

@@ -1,7 +1,5 @@
-package com.elya.taskmanagmentsytem.repository;
+package com.elya.taskmanagmentsytem.tasks;
 
-import com.elya.taskmanagmentsytem.TaskEntity;
-import com.elya.taskmanagmentsytem.TaskStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

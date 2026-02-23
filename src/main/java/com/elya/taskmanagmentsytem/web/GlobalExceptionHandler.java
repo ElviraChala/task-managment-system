@@ -1,4 +1,4 @@
-package com.elya.taskmanagmentsytem;
+package com.elya.taskmanagmentsytem.web;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;

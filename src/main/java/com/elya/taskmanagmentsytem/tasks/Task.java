@@ -1,4 +1,4 @@
-package com.elya.taskmanagmentsytem;
+package com.elya.taskmanagmentsytem.tasks;
 
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotNull;

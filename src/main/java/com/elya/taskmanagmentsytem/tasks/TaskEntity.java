@@ -1,4 +1,4 @@
-package com.elya.taskmanagmentsytem;
+package com.elya.taskmanagmentsytem.tasks;
 
 import jakarta.persistence.*;
 
@@ -45,7 +45,8 @@ public class TaskEntity {
                       TaskStatus status,
                       LocalDateTime createDateTime,
                       LocalDate deadlineDate,
-                      TaskPriority priority) {
+                      TaskPriority priority,
+                      LocalDateTime doneDateTime) {
         this.id = id;
         this.creatorId = creatorId;
         this.assignedUserId = assignedUserId;
@@ -53,6 +54,7 @@ public class TaskEntity {
         this.createDateTime = createDateTime;
         this.deadlineDate = deadlineDate;
         this.priority = priority;
+        this.doneDateTime = doneDateTime;
     }
 
     public void setId(Long id) {
