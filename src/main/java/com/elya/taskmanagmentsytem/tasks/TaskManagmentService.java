@@ -4,6 +4,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -26,8 +27,18 @@ public class TaskManagmentService {
         return taskMapper.toDomain(foundTask);
     }
 
-    public List<Task> findAllTasks() {
-        List<TaskEntity> allEntities = taskRepository.findAll();
+    public List<Task> searchAllByFilter(TaskSearchFilter filter) {
+        int pageSize = filter.pageSize() != null ? filter.pageSize() : 10;
+        int pageNum = filter.pageNum() != null ? filter.pageNum() : 10;
+        Pageable pageable = Pageable.ofSize(pageSize).withPage(pageNum);
+
+        List<TaskEntity> allEntities = taskRepository.searchAllByFilter(
+                filter.creatorId(),
+                filter.assignedUserId(),
+                filter.status(),
+                filter.priority(),
+                pageable
+        );
         return allEntities.stream().map(taskMapper::toDomain).toList();
     }
 

@@ -25,9 +25,17 @@ public class TaskManagmentController {
     }
 
     @GetMapping()
-    public ResponseEntity<List<Task>> getAllTasks() {
+    public ResponseEntity<List<Task>> searchAllByFilter(
+            @RequestParam(name = "creatorId", required = false) Long creatorId,
+            @RequestParam(name = "assignedUserId", required = false) Long assignedUserId,
+            @RequestParam(name = "status", required = false) TaskStatus status,
+            @RequestParam(name = "priority", required = false) TaskPriority priority,
+            @RequestParam(name = "pageSize", required = false) int pageSize,
+            @RequestParam(name = "pageNum", required = false) int pageNum
+    ) {
         log.info("Call method getAllTasks");
-        return ResponseEntity.ok(taskManagmentService.findAllTasks());
+        TaskSearchFilter filter = new TaskSearchFilter(creatorId, assignedUserId, status, priority, pageSize, pageNum);
+        return ResponseEntity.ok(taskManagmentService.searchAllByFilter(filter));
     }
 
     @PostMapping()
